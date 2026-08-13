@@ -1,0 +1,30 @@
+{
+  "protocol": "external_key_lists",
+  "source": {
+    "train_keys_json": "/home/jaelani/3d-unet-qm9-jctc/.tmp/paper_qm9_train_keys.json",
+    "val_keys_json": "/home/jaelani/3d-unet-qm9-jctc/.tmp/paper_qm9_val_keys.json",
+    "test_keys_json": "/home/jaelani/3d-unet-qm9-jctc/.tmp/paper_qm9_test_keys.json"
+  },
+  "mapping": "dsgdb9nsd_{i+1:06d}",
+  "train": {
+    "n_requested": 123769,
+    "n_kept": 123769,
+    "n_missing": 0,
+    "missing_keys": []
+  },
+  "val": {
+    "n_requested": 50,
+    "n_kept": 50,
+    "n_missing": 0,
+    "missing_keys": []
+  },
+  "test": {
+    "n_requested": 9993,
+    "n_kept": 9993,
+    "n_missing": 0,
+    "missing_keys": []
+  },
+  "train_samples": 123769,
+  "val_samples": 50,
+  "test_samples": 9993
+}

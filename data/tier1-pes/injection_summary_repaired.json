@@ -1,0 +1,28 @@
+{
+  "n_records": 30,
+  "n_groups": 2,
+  "groups": [
+    {
+      "tier": "tier1_transferability_pes",
+      "molecule": "CO",
+      "mode": "bond_stretch",
+      "n": 22,
+      "n_ok": 22,
+      "n_converged": 18,
+      "energy_mae_meV": 704.7564837192072,
+      "energy_median_meV": 268.7180051368614,
+      "density_mae_mean": 0.008063508345830169
+    },
+    {
+      "tier": "tier1_transferability_pes",
+      "molecule": "HF",
+      "mode": "bond_stretch",
+      "n": 8,
+      "n_ok": 8,
+      "n_converged": 8,
+      "energy_mae_meV": 478.36268619788314,
+      "energy_median_meV": 432.14732561642677,
+      "density_mae_mean": 0.006618579791393131
+    }
+  ]
+}

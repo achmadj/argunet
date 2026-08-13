@@ -1,0 +1,22 @@
+# Conda environment for ARG-Unet (training / density evaluation on GPU).
+# Reproduce with:  conda env create -f environment.yml
+# Pinned versions below are the exact versions used for the reported results
+# (cluster env name: 3d-unet-qm9, NVIDIA A100, CUDA 12.6).
+name: 3d-unet-qm9
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pytorch=2.11.0        # +cu126
+  - numpy=2.4.6
+  - scipy=1.18.0
+  - h5py=3.16.0
+  - ase=3.29.0
+  - matplotlib
+  - pip
+# Note: GPAW 25.7.0 (with HGH pseudopotentials) is used for reference-density
+# generation and single-shot injection; it is typically installed in a separate
+# environment (local env name: gpaw) because it has no GPU/torch dependency.

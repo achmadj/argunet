@@ -1,0 +1,67 @@
+{
+  "molecules": [
+    {
+      "key": "h2_r0p5_bohr"
+    },
+    {
+      "key": "h2_r0p6_bohr"
+    },
+    {
+      "key": "h2_r0p7_bohr"
+    },
+    {
+      "key": "h2_r0p8_bohr"
+    },
+    {
+      "key": "h2_r0p9_bohr"
+    },
+    {
+      "key": "h2_r1p0_bohr"
+    },
+    {
+      "key": "h2_r1p1_bohr"
+    },
+    {
+      "key": "h2_r1p2_bohr"
+    },
+    {
+      "key": "h2_r1p3_bohr"
+    },
+    {
+      "key": "h2_r1p4_bohr"
+    },
+    {
+      "key": "h2_r1p5_bohr"
+    },
+    {
+      "key": "h2_r1p6_bohr"
+    },
+    {
+      "key": "h2_r1p7_bohr"
+    },
+    {
+      "key": "h2_r1p8_bohr"
+    },
+    {
+      "key": "h2_r1p9_bohr"
+    },
+    {
+      "key": "h2_r2p0_bohr"
+    },
+    {
+      "key": "h2_r2p1_bohr"
+    },
+    {
+      "key": "h2_r2p2_bohr"
+    },
+    {
+      "key": "h2_r2p3_bohr"
+    },
+    {
+      "key": "h2_r2p4_bohr"
+    },
+    {
+      "key": "h2_r2p5_bohr"
+    }
+  ]
+}

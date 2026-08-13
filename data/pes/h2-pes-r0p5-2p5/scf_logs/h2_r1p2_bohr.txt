@@ -1,0 +1,249 @@
+  __  _  _
+ | _ |_)|_||  |
+ |__||  | ||/\| - 26.7.0
+
+User:   jaelani@trembesi02
+Date:   Mon Aug  3 15:23:21 2026
+Arch:   x86_64
+Pid:    4102230
+CWD:    /mgpfs/home/jaelani/3d-unet-qm9-jctc
+units:  Angstrom and eV
+cores:  1
+OpenMP: False
+
+Versions:
+  Python: 3.12.13
+  ASE:    3.29.0
+  Numpy:  2.5.1
+  Scipy:  1.18.0
+  Libxc:  2.x.y
+
+Paths:
+  gpaw:  /mgpfs/home/jaelani/miniconda3/envs/3d-unet-qm9/lib/python3.12/site-packages/gpaw
+  _gpaw: /mgpfs/home/jaelani/miniconda3/envs/3d-unet-qm9/lib/python3.12/site-packages/
+        _gpaw.cpython-312-x86_64-linux-gnu.so
+  ase:   /mgpfs/home/jaelani/miniconda3/envs/3d-unet-qm9/lib/python3.12/site-packages/ase
+  numpy: /mgpfs/home/jaelani/miniconda3/envs/3d-unet-qm9/lib/python3.12/site-packages/numpy
+  scipy: /mgpfs/home/jaelani/miniconda3/envs/3d-unet-qm9/lib/python3.12/site-packages/scipy
+
+Git-hashes:
+
+OMP_NUM_THREADS: 8
+
+
+Environment variables:
+  GPAW_CPUPY:          False
+  GPAW_DEBUG:          False
+  GPAW_MPI_BACKEND:    serial
+  GPAW_MPI_OPTIONS:    None
+  GPAW_NO_C_EXTENSION: False
+  GPAW_NO_GPU_MPI:     False
+  GPAW_TRACE:          False
+  GPAW_USE_GPUS:       False
+
+Input parameters:
+  mode=FD(),
+  h=0.2,
+  occupations=Occupations(name='fermi-dirac', width=0.01),
+  setups={'default': 'hgh'},
+  spinpol=False,
+  xc=XC(name='PBE')
+
+Diagonalizing LCAO Hamiltonian
+Converting LCAO to fd mode
+    .-----------.  
+   /|           |  
+  / |           |  
+ *  |           |  
+ |  |   HH      |  
+ |  .-----------.  
+ | /           /   
+ |/           /    
+ *-----------*     
+
+Atoms  # Å, Bohr magnetons
+|   | symbol |        x |        y |        z |    initial magnetic moments |
+|---|--------|----------|----------|----------|-----------------------------|
+| 0 |      H | 2.116709 | 2.116709 | 2.116709 | ( 0.0000,  0.0000,  0.0000) |
+| 1 |      H | 2.751721 | 2.116709 | 2.116709 | ( 0.0000,  0.0000,  0.0000) |
+
+
+Unit cell  # Å
+| periodic |        x |        y |        z |  lengths |    angles |
+|----------|----------|----------|----------|----------|-----------|
+|       no | 4.868430 | 0.000000 | 0.000000 | 4.868430 | 90.000000 |
+|       no | 0.000000 | 4.233418 | 0.000000 | 4.233418 | 90.000000 |
+|       no | 0.000000 | 0.000000 | 4.233418 | 4.233418 | 90.000000 |
+
+
+Number of symmetries: 16
+Symmetry operations  # r_c * U_cc + t_c -> r_c
+|    | kind |            matrix            |
+|----|------|------------------------------|
+|  0 |  E   |  1, 0, 0,  0, 1, 0,  0, 0, 1 |
+|  1 |  σ   |  1, 0, 0,  0, 1, 0,  0, 0,-1 |
+|  2 |  σ   |  1, 0, 0,  0, 0, 1,  0, 1, 0 |
+|  3 |  C4  |  1, 0, 0,  0, 0, 1,  0,-1, 0 |
+|  4 |  C4  |  1, 0, 0,  0, 0,-1,  0, 1, 0 |
+|  5 |  σ   |  1, 0, 0,  0, 0,-1,  0,-1, 0 |
+|  6 |  σ   |  1, 0, 0,  0,-1, 0,  0, 0, 1 |
+|  7 |  C2  |  1, 0, 0,  0,-1, 0,  0, 0,-1 |
+|  8 |  σ   | -1, 0, 0,  0, 1, 0,  0, 0, 1 |
+|  9 |  C2  | -1, 0, 0,  0, 1, 0,  0, 0,-1 |
+| 10 |  C2  | -1, 0, 0,  0, 0, 1,  0, 1, 0 |
+| 11 |  S4  | -1, 0, 0,  0, 0, 1,  0,-1, 0 |
+| 12 |  S4  | -1, 0, 0,  0, 0,-1,  0, 1, 0 |
+| 13 |  C2  | -1, 0, 0,  0, 0,-1,  0,-1, 0 |
+| 14 |  C2  | -1, 0, 0,  0,-1, 0,  0, 0, 1 |
+| 15 |  i   | -1, 0, 0,  0,-1, 0,  0, 0,-1 |
+
+BZ-sampling:
+  Number of BZ points: 1
+  Number of IBZ points: 1
+
+  Monkhorst-Pack size: [1, 1, 1]
+  Monkhorst-Pack shift: [0, 0, 0]
+
+K-points  # in reciprocal-cell coordinates
+|   |                                coordinates |     weight |
+|---|--------------------------------------------|------------|
+| 0 | (  0.00000000,   0.00000000,   0.00000000) | 1.00000000 |
+
+Uniform wave function grid shape: (np.int64(23), np.int64(19), np.int64(19))
+Spin-components: 1 (collinear spins)
+Bands:           2
+Projectors:      2
+Spin-degeneracy: 2
+Datatype:        float64
+
+Memory:
+  Storage: CPU
+  Wave functions: 132_848 bytes (132_848 per core)
+
+Parallelization:
+  kpt:    1
+  domain: 1
+  band:   1
+
+Density:
+  Valence electrons: 2.0
+  Components: 1
+  Grid points: [24 20 20]
+  Charge: 0.0  # |e|
+
+Potential:
+  Grid points: [24 20 20]
+
+species:
+  HGH setup for H
+      Valence Z=1, rloc=0.20000
+      Local part coeffs: -4.18024, 0.72508
+      Projectors:
+          l=0, rc=0.01000
+      Diagonal coefficients of nonlocal parts:
+          l=0:  0.00000
+  
+    LCAO basis set for H:
+      Name: atompaw.sz
+      This basis set was not loaded from a file
+      Number of radial functions: 1
+      Number of spherical harmonics: 1
+        l=0, rc=8.9500 Bohr: 1s e=-0.233 f=1.000
+      Number of RI-basis functions 0
+
+Reference energy: 0.000000  # eV
+
+eigensolver:
+  PPCG
+  Converge bands: occupied
+  niter=2
+  
+density mixing:
+  MSR1-Mixer
+  Pratt-step length: 0.05
+  Maximum mixing coefficient: 0.75
+  Old densities: 10
+  SVD Regularization: 0.005
+  Good broyden scale: 1.0
+  Trust region scale: 1.0
+  Backstep threshold: 4.0
+  History deletion threshold: 6.0
+  Fourier metric: weight=20.0, sigma=0.015
+  
+occupation numbers:
+  Fermi-Dirac:
+    width: 0.0100  # eV
+  
+
+FastPoissonSolver using
+    Stencil: 6*3+1=19 point O(h^6) finite-difference Laplacian
+    FFT axes: []
+    FST axes: [np.int64(1), np.int64(2), np.int64(0)]
+
+xc functional:
+  name: PBE with 2 nearest neighbor stencil
+interpolation: tri-quintic # 5. degree polynomial
+
+Initialization done in: 0.296 s
+
+convergence criteria:
+- Maximum [total energy] change in last 3 cyles: 0.0005 eV / valence electron
+- Maximum integral of absolute [dens]ity change: 0.0001 electrons / valence electron
+- Maximum integral of absolute [eigenst]ate change: 4e-08 eV^2 / valence electron
+maximum number of iterations: 333
+
+SCF iterations
+|iter     |     time |      energy | eigst |  dens |
+|---------|----------|-------------|-------|-------|
+|iter:   1| 15:23:21 |  -32.019879 | +1.64 |       |
+|iter:   2| 15:23:22 |  -31.983662 | +0.51 | -0.32 |
+|iter:   3| 15:23:22 |  -31.007655 | +0.59 | -0.34 |
+|iter:   4| 15:23:22 |  -31.024688 | -0.41 | -1.18 |
+|iter:   5| 15:23:22 |  -31.031154 | -1.41 | -1.48 |
+|iter:   6| 15:23:22 |  -31.031073 | -2.63 | -2.55 |
+|iter:   7| 15:23:22 |  -31.031076c| -3.61 | -3.27 |
+|iter:   8| 15:23:22 |  -31.031082c| -4.32 | -3.42 |
+|iter:   9| 15:23:22 |  -31.031083c| -5.17 | -3.45 |
+|iter:  10| 15:23:22 |  -31.031083c| -5.99 | -4.39c|
+|iter:  11| 15:23:22 |  -31.031083c| -7.17 | -4.84c|
+|iter:  12| 15:23:22 |  -31.031083c| -7.63c| -5.31c|
+
+Converged in 12 steps
+SCF loop duration: 0.543 s (0.045 s/step)
+Energy contributions relative to reference atoms: (reference = 0.000000)
+
+Energy contributions:
+  Kinetic:          34.472364
+  Coulomb:         -40.837139
+  Zero:             -4.659824
+  External:          0.000000
+  Xc:              -20.006483
+  Entropy:          -0.000000
+  Spinorbit:         0.000000
+  ----------------------------
+  Free energy:     -31.031083
+  Extrapolated:    -31.031083
+
+dipole moment: (-0.000000, -0.000000, -0.000000)  # |e|*Ang
+
+
+Fermi level: -4.094
+Eigenvalues  # (at kpt = [0.000, 0.000, 0.000])
+| band index |      eig [eV] | occ [0-2] |
+|------------|---------------|-----------|
+|          0 |       -10.529 |     2.000 |
+|          1 |         3.925 |     0.000 |
+
+
+Gap: 14.453 eV
+Transition (v -> c):
+  (s=0, k=0, n=0, [0.00, 0.00, 0.00]) -> (s=0, k=0, n=1, [0.00, 0.00, 0.00])
+No difference between direct/indirect transitions
+vacuum-level: 0.000  # V
+
+timing:  # [seconds]
+  Total: 1.144  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Init:  0.295  # ━━━━━━━━━━━━━━━
+  SCF:   0.543  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Max RSS: 204.535  # MiB

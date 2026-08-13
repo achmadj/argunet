@@ -1,0 +1,31 @@
+{
+  "experiment": "attn-resunet-100k-single-sad-a100",
+  "phase": "density",
+  "split": "test",
+  "n_mols": 9993,
+  "elapsed_seconds": 370.2956850528717,
+  "density_source": "on-the-fly",
+  "from_h5": null,
+  "save_pred_h5": null,
+  "residual": true,
+  "norm_valence": true,
+  "in_channels": 1,
+  "eps_mae_mean_pct": 0.33853043676213407,
+  "eps_mae_std_pct": 0.1933858107374023,
+  "eps_mae_median_pct": 0.2873842224772338,
+  "eps_mae_percentiles": {
+    "P5": 0.18092266467920046,
+    "P25": 0.22861990915231636,
+    "P50": 0.2873842224772338,
+    "P75": 0.37600148950867457,
+    "P95": 0.6694115123608443,
+    "P99": 1.2046698684050312
+  },
+  "global_mean_mae": 0.0002615178257729127,
+  "mae_std": 0.00023674542575035482,
+  "mae_median": 0.00020095233048778027,
+  "ece_mean_pct": 4.0762849155970285e-06,
+  "ece_median_pct": 0.0,
+  "r2_mean": 0.9999845091324322,
+  "note": "per-molecule arrays omitted from SI package; summary statistics retained."
+}

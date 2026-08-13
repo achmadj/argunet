@@ -1,0 +1,42 @@
+{
+  "experiment": "attn-resunet-paper-botk5-v2-a100",
+  "phase": "density",
+  "split": "gen-test",
+  "n_mols": 1,
+  "elapsed_seconds": 0.2873506546020508,
+  "density_source": "on-the-fly",
+  "from_h5": null,
+  "save_pred_h5": "/home/jaelani/3d-unet-qm9-jctc/models/experiments/attn-resunet-paper-botk5-v2-a100/results/h2-r1p4/h2_pred_reference_norm.h5",
+  "residual": true,
+  "norm_valence": true,
+  "in_channels": 1,
+  "eps_mae_mean_pct": 11.140512250841276,
+  "eps_mae_std_pct": 0.0,
+  "eps_mae_median_pct": 11.140512250841276,
+  "eps_mae_percentiles": {
+    "P5": 11.140512250841276,
+    "P25": 11.140512250841276,
+    "P50": 11.140512250841276,
+    "P75": 11.140512250841276,
+    "P95": 11.140512250841276,
+    "P99": 11.140512250841276
+  },
+  "global_mean_mae": 0.0024992702528834343,
+  "mae_std": 0.0,
+  "mae_median": 0.0024992702528834343,
+  "ece_mean_pct": 0.0,
+  "ece_median_pct": 0.0,
+  "r2_mean": 0.9902867932917562,
+  "per_molecule": [
+    {
+      "key": "h2_r1p4_bohr",
+      "formula": "H2",
+      "mae": 0.0024992702528834343,
+      "mse": 0.00012672874436248094,
+      "rmse": 0.01125738621361464,
+      "eps_mae_pct": 11.140512250841276,
+      "r2": 0.9902867932917562,
+      "ece_pct": 0.0
+    }
+  ]
+}

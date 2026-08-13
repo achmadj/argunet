@@ -1,0 +1,50 @@
+{
+  "n_records": 92,
+  "n_groups": 4,
+  "groups": [
+    {
+      "tier": "tier1_target_pes",
+      "molecule": "N2",
+      "mode": "bond_stretch",
+      "n": 23,
+      "n_ok": 23,
+      "n_converged": 12,
+      "energy_mae_meV": 1064.9946214749166,
+      "energy_median_meV": 175.06174364609706,
+      "density_mae_mean": 0.007961788913235068
+    },
+    {
+      "tier": "tier1_transferability_pes",
+      "molecule": "CO",
+      "mode": "bond_stretch",
+      "n": 22,
+      "n_ok": 22,
+      "n_converged": 18,
+      "energy_mae_meV": 704.7486130578332,
+      "energy_median_meV": 268.6996133337516,
+      "density_mae_mean": 0.008063626454465768
+    },
+    {
+      "tier": "tier1_transferability_pes",
+      "molecule": "F2",
+      "mode": "bond_stretch",
+      "n": 26,
+      "n_ok": 26,
+      "n_converged": 26,
+      "energy_mae_meV": 1105.1797526696243,
+      "energy_median_meV": 1034.4268613946497,
+      "density_mae_mean": 0.009867402187620219
+    },
+    {
+      "tier": "tier1_transferability_pes",
+      "molecule": "HF",
+      "mode": "bond_stretch",
+      "n": 21,
+      "n_ok": 21,
+      "n_converged": 21,
+      "energy_mae_meV": 869.6454956779062,
+      "energy_median_meV": 551.7496949656788,
+      "density_mae_mean": 0.006641151915703501
+    }
+  ]
+}

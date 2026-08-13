@@ -1,0 +1,31 @@
+{
+  "experiment": "attn-resunet-paper-botk5-v2-novalence-a100",
+  "phase": "density",
+  "split": "test",
+  "n_mols": 10000,
+  "elapsed_seconds": 355.91325426101685,
+  "density_source": "on-the-fly",
+  "from_h5": null,
+  "save_pred_h5": "models/experiments/attn-resunet-paper-botk5-v2-novalence-a100/results/test-full/test_pred_grids.h5",
+  "residual": true,
+  "norm_valence": false,
+  "in_channels": 1,
+  "eps_mae_mean_pct": 0.7435266689636508,
+  "eps_mae_std_pct": 1.0089788249852842,
+  "eps_mae_median_pct": 0.41222857748933006,
+  "eps_mae_percentiles": {
+    "P5": 0.220381624376499,
+    "P25": 0.30299157503270363,
+    "P50": 0.41222857748933006,
+    "P75": 0.6834621098501814,
+    "P95": 2.422474506796872,
+    "P99": 5.586808692410919
+  },
+  "global_mean_mae": 0.0006185268733635894,
+  "mae_std": 0.0011051550697908168,
+  "mae_median": 0.0002900069812312722,
+  "ece_mean_pct": 0.35244776664544664,
+  "ece_median_pct": 0.06249301807377481,
+  "r2_mean": 0.9997187420389426,
+  "note": "per-molecule arrays omitted from SI package; summary statistics retained."
+}

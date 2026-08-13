@@ -1,0 +1,112 @@
+{
+  "experiment": "attn-resunet-paper-botk5-v2-a100",
+  "phase": "density",
+  "split": "gen-test",
+  "n_mols": 8,
+  "elapsed_seconds": 0.4753139019012451,
+  "density_source": "on-the-fly",
+  "from_h5": null,
+  "save_pred_h5": "/home/jaelani/3d-unet-qm9-jctc/models/experiments/attn-resunet-paper-botk5-v2-a100/results/tier1-small-density/hf_repair_pred.h5",
+  "residual": true,
+  "norm_valence": true,
+  "in_channels": 1,
+  "eps_mae_mean_pct": 7.486395434765295,
+  "eps_mae_std_pct": 0.4374279204286094,
+  "eps_mae_median_pct": 7.318738391501521,
+  "eps_mae_percentiles": {
+    "P5": 7.0254595187039905,
+    "P25": 7.168773468901872,
+    "P50": 7.318738391501521,
+    "P75": 7.982044953528651,
+    "P95": 8.005796383934122,
+    "P99": 8.010405917787484
+  },
+  "global_mean_mae": 0.006618579791393131,
+  "mae_std": 0.00046199921782318244,
+  "mae_median": 0.006419899640604854,
+  "ece_mean_pct": 0.0032108824182412905,
+  "ece_median_pct": 0.0031299953714467718,
+  "r2_mean": 0.993122146615314,
+  "per_molecule": [
+    {
+      "key": "tier1_transferability_pes_hf_r1p2_bohr",
+      "formula": "HF",
+      "mae": 0.007345970254391432,
+      "mse": 0.007069598883390427,
+      "rmse": 0.0840809067707433,
+      "eps_mae_pct": 8.011558301250824,
+      "r2": 0.9869988268738239,
+      "ece_pct": 0.0030717111421086594
+    },
+    {
+      "key": "tier1_transferability_pes_hf_r1p3_bohr",
+      "formula": "HF",
+      "mae": 0.007235666736960411,
+      "mse": 0.005441430490463972,
+      "rmse": 0.07376605242565154,
+      "eps_mae_pct": 7.977694711256214,
+      "r2": 0.9892188561753645,
+      "ece_pct": 0.005173256785956501
+    },
+    {
+      "key": "tier1_transferability_pes_hf_r1p4_bohr",
+      "formula": "HF",
+      "mae": 0.006471439730376005,
+      "mse": 0.0023490034509450197,
+      "rmse": 0.04846651886555315,
+      "eps_mae_pct": 7.211671919652519,
+      "r2": 0.9947800599535461,
+      "ece_pct": 0.003188279600784884
+    },
+    {
+      "key": "tier1_transferability_pes_hf_r1p5_bohr",
+      "formula": "HF",
+      "mae": 0.006231359671801329,
+      "mse": 0.0017616698751226068,
+      "rmse": 0.04197225125154245,
+      "eps_mae_pct": 7.0175879659638705,
+      "r2": 0.9957589706623333,
+      "ece_pct": 0.0027494454032101065
+    },
+    {
+      "key": "tier1_transferability_pes_hf_r1p6_bohr",
+      "formula": "HF",
+      "mae": 0.006360872648656368,
+      "mse": 0.0017848315183073282,
+      "rmse": 0.042247266400411376,
+      "eps_mae_pct": 7.238785360282109,
+      "r2": 0.9955463423468973,
+      "ece_pct": 0.0035959547607185135
+    },
+    {
+      "key": "tier1_transferability_pes_hf_r1p7_bohr",
+      "formula": "HF",
+      "mae": 0.006122566293925047,
+      "mse": 0.002148604718968272,
+      "rmse": 0.04635304433333664,
+      "eps_mae_pct": 7.040078116649928,
+      "r2": 0.9946464656101484,
+      "ece_pct": 0.0048761679957575145
+    },
+    {
+      "key": "tier1_transferability_pes_hf_r1p8_bohr",
+      "formula": "HF",
+      "mae": 0.006368359550833702,
+      "mse": 0.004001951776444912,
+      "rmse": 0.06326098146918772,
+      "eps_mae_pct": 7.398691422720932,
+      "r2": 0.9905352208567788,
+      "ece_pct": 0.0018170683434120306
+    },
+    {
+      "key": "tier1_transferability_pes_hf_r1p9_bohr",
+      "formula": "HF",
+      "mae": 0.006812403444200754,
+      "mse": 0.0010283879237249494,
+      "rmse": 0.032068488017444,
+      "eps_mae_pct": 7.995095680345959,
+      "r2": 0.9974924304436193,
+      "ece_pct": 0.0012151753139821142
+    }
+  ]
+}

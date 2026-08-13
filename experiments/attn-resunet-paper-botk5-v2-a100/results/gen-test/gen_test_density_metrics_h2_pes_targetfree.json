@@ -1,0 +1,31 @@
+{
+  "experiment": "attn-resunet-paper-botk5-v2-a100",
+  "phase": "density",
+  "split": "gen-test",
+  "n_mols": 21,
+  "elapsed_seconds": 0.8299529552459717,
+  "density_source": "on-the-fly",
+  "from_h5": null,
+  "save_pred_h5": "/home/jaelani/3d-unet-qm9-jctc/models/experiments/attn-resunet-paper-botk5-v2-a100/results/h2-pes-r0p5-2p5/h2_pes_pred_targetfree.h5",
+  "residual": true,
+  "norm_valence": true,
+  "in_channels": 1,
+  "eps_mae_mean_pct": 18.432717447708306,
+  "eps_mae_std_pct": 5.783257902994306,
+  "eps_mae_median_pct": 18.32647548679575,
+  "eps_mae_percentiles": {
+    "P5": 11.397263431978809,
+    "P25": 13.192612228836762,
+    "P50": 18.32647548679575,
+    "P75": 23.09139853991984,
+    "P95": 27.287953507278083,
+    "P99": 29.828489879262005
+  },
+  "global_mean_mae": 0.004117591772228479,
+  "mae_std": 0.0014005293532088577,
+  "mae_median": 0.003979792352765799,
+  "ece_mean_pct": 0.001985935969033107,
+  "ece_median_pct": 0.001987563280657027,
+  "r2_mean": 0.9656041852608185,
+  "note": "per-molecule arrays omitted from SI package; summary statistics retained."
+}

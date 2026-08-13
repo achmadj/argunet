@@ -1,0 +1,91 @@
+{
+  "n_molecules": 10000,
+  "element_presence": {
+    "F": {
+      "with_n": 160,
+      "with_mae": 0.0014774661277442646,
+      "without_n": 9840,
+      "without_mae": 0.0002931913220698896,
+      "ratio": 5.039255996096887
+    },
+    "N": {
+      "with_n": 6220,
+      "with_mae": 0.000367040579536695,
+      "without_n": 3780,
+      "without_mae": 0.00022180020764247434,
+      "ratio": 1.6548252295973387
+    },
+    "O": {
+      "with_n": 8527,
+      "with_mae": 0.00031681335857812476,
+      "without_n": 1473,
+      "without_mae": 0.00028508464427096157,
+      "ratio": 1.111295767572126
+    }
+  },
+  "hydrocarbon": {
+    "n": 350,
+    "eps_mae_mean_pct": 0.2183122650535498
+  },
+  "pearson": {
+    "eps_vs_hetero_count": 0.5037321150265665,
+    "eps_vs_heavy_atoms": -0.08932269323634574,
+    "mae_vs_hetero_count": 0.4780432396138034,
+    "mae_vs_heavy_atoms": -0.07551151902688069
+  },
+  "r2_percentiles": {
+    "p1": 0.9996551887286644,
+    "p5": 0.9998963396190691,
+    "frac_gt_0p9999": 0.9474,
+    "n_lt_0p999": 15
+  },
+  "worst_outliers_top5": [
+    {
+      "key": "dsgdb9nsd_133453",
+      "formula": "C3HF2N3O",
+      "eps_mae_pct": 4.702053251856428
+    },
+    {
+      "key": "dsgdb9nsd_132400",
+      "formula": "C5H2F3N",
+      "eps_mae_pct": 3.3933155018165557
+    },
+    {
+      "key": "dsgdb9nsd_132405",
+      "formula": "C4HF3N2",
+      "eps_mae_pct": 3.145682545871051
+    },
+    {
+      "key": "dsgdb9nsd_133449",
+      "formula": "C3F2N2O2",
+      "eps_mae_pct": 3.1432214773364944
+    },
+    {
+      "key": "dsgdb9nsd_130285",
+      "formula": "C3H3N3O3",
+      "eps_mae_pct": 2.9616720199434425
+    }
+  ],
+  "n_dose_response": {
+    "0": {
+      "n": 3780,
+      "mean_mae": 0.00022180020764247434
+    },
+    "1": {
+      "n": 3488,
+      "mean_mae": 0.00028072628680685173
+    },
+    "2": {
+      "n": 1680,
+      "mean_mae": 0.0003888374033045866
+    },
+    "3": {
+      "n": 720,
+      "mean_mae": 0.0005267121483686626
+    },
+    "4": {
+      "n": 259,
+      "mean_mae": 0.0007668661413121875
+    }
+  }
+}
