@@ -1,30 +1,14 @@
 #!/usr/bin/env python3
-"""Generate data-driven figures for the r7 manuscript (v2 AttentionResUNet run).
-
-Reads inputs from the SI package layout (relative to the argunet repository
-root, i.e. the parent of manuscript/scripts), so it runs unchanged from any
-checkout:
-
-  - history.jsonl                experiments/attn-resunet-paper-botk5-v2-a100/logs/
-  - test_density_metrics.json    experiments/attn-resunet-paper-botk5-v2-a100/results/test-full/
-  - inject_full_arrays.json      data/injection/
-
-Figures are written to manuscript/figures/.
-"""
+"""Generate data-driven figures for the r7 manuscript (v2 AttentionResUNet run)."""
 import json
-from pathlib import Path
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import LogLocator, NullFormatter, MaxNLocator
 
-ROOT = Path(__file__).resolve().parents[2]
-EXP = ROOT / "experiments/attn-resunet-paper-botk5-v2-a100"
-TMP_HISTORY = EXP / "logs/history.jsonl"
-TMP_METRICS = EXP / "results/test-full/test_density_metrics.json"
-TMP_INJECT = ROOT / "data/injection/inject_full_arrays.json"
-FIG = ROOT / "manuscript/figures"
+TMP = "/home/achmad/3d-unet-qm9-jctc/.tmp/r7"
+FIG = "/home/achmad/3d-unet-qm9-jctc/docs/manuscript/figures"
 
 plt.rcParams.update({
     "text.usetex": True,
@@ -59,7 +43,7 @@ def save(fig, name):
 
 
 # ---------------------------------------------------------------- loss curves
-hist = [json.loads(l) for l in open(TMP_HISTORY)]
+hist = [json.loads(l) for l in open(f"{TMP}/history.jsonl")]
 ep = [r["epoch"] + 1 for r in hist]
 tr = [r["train_mae"] for r in hist]
 va = [r["val_mae"] for r in hist]
@@ -79,7 +63,7 @@ ax.legend(frameon=False, loc="upper right")
 save(fig, "loss_curves_v2")
 
 # ------------------------------------------------------- test MAE distribution
-tm = json.load(open(TMP_METRICS))
+tm = json.load(open(f"{TMP}/test_density_metrics.json"))
 maes = np.array([m["mae"] for m in tm["per_molecule"]]) * 1e4  # plot in 1e-4 e/A^3 units
 mean_mae = maes.mean()
 med_mae = np.median(maes)
@@ -115,7 +99,7 @@ ax.set_axisbelow(True)
 save(fig, "sota_comparison_v2")
 
 # ------------------------------------------------------ injection distributions
-inj = json.load(open(TMP_INJECT))
+inj = json.load(open(f"{TMP}/inject_full_arrays.json"))
 panels = [("e", r"$|\Delta E_{\mathrm{total}}|$ (meV)"),
           ("homo", r"$|\Delta$HOMO$|$ (meV)"),
           ("lumo", r"$|\Delta$LUMO$|$ (meV)"),

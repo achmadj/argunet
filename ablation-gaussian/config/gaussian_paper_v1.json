@@ -1,0 +1,64 @@
+{
+  "experiment": "attn-resunet-paper-botk5-gaussian-v1-a100",
+  "baseline": "attn-resunet-paper-botk5-v2-a100",
+  "option": "B",
+  "design": "matched residual control: only the reference density is replaced (rho_SAD -> rho_G)",
+  "input_mode": "gaussian",
+  "input_channels": 6,
+  "channel_order": ["H", "C", "N", "O", "F", "background"],
+  "reference_mode": "gaussian_species_sum",
+  "reference_includes_background": false,
+  "residual_target": "n_pseudo - rho_G",
+  "gaussian": {
+    "sigma_A": [0.5, 0.9, 0.85, 0.8, 0.75],
+    "sigma_species": ["H", "C", "N", "O", "F"],
+    "sigma_scale": 1.0,
+    "z_weight": true,
+    "truncation_sigma": 3,
+    "background_value": 1.0,
+    "centering": "Atoms.center(vacuum=4.0*Bohr)",
+    "geometry_source": "target n_pseudo (shape) + cell_angstrom (attrs)",
+    "weights": "element atomic number Z (H=1, C=6, N=7, O=8, F=9)"
+  },
+  "representation_store": {
+    "format": "<key>/channels (6, dx, dy, dz) float32",
+    "precomputation": "on cluster-ui Ryzen (jobs/gaussian_gen_full.sh)",
+    "determinism_check": "on-the-fly regeneration must be bit-identical (validate_gaussian_representation.py)"
+  },
+  "training": {
+    "epochs": 50,
+    "batch_size": 8,
+    "base_channels": 64,
+    "n_bottleneck_blocks": 4,
+    "res_block_type": "bottleneck",
+    "kernel_size": 5,
+    "bottleneck_ratio": 4,
+    "film_dim": 0,
+    "loss": "l1",
+    "grad_loss_weight": 0.0,
+    "norm_mode": "scale_only",
+    "residual": true,
+    "output_act": "identity",
+    "norm_valence": true,
+    "valence_act": "relu",
+    "weight_decay": 0.0,
+    "optimizer": "AdamW",
+    "lr": 1e-3,
+    "eta_min": 1e-5,
+    "warmup_epochs": 5,
+    "lr_schedule": "cosine",
+    "grad_clip": 1.0,
+    "seed": 42
+  },
+  "splits": {
+    "train": 123835,
+    "val": 50,
+    "test": 10000,
+    "source": ".tmp/paper_qm9_{train,val,test}_keys.json (identical to SAD baseline)"
+  },
+  "normalization_stats": {
+    "source": "train membership only (123,835 keys)",
+    "background_channel": "raw-value convention (mean=1, std clamped 0.01); model keeps channel 5 at raw 1.0"
+  },
+  "metrics": ["eps-MAE mean/median/P5-P99", "global mean MAE", "R2", "ECE mean/median"]
+}

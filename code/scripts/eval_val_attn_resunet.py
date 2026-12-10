@@ -217,8 +217,9 @@ def load_model(
     kernel_size: int = 3,
     bottleneck_ratio: int = 4,
     use_attention: bool = True,
+    checkpoint: str | None = None,
 ) -> AttentionResUNetSADModel:
-    ckpt_path = exp_dir / "checkpoints" / "best.pt"
+    ckpt_path = Path(checkpoint) if checkpoint else exp_dir / "checkpoints" / "best.pt"
     if not ckpt_path.exists():
         raise FileNotFoundError(f"Missing checkpoint: {ckpt_path}")
 
@@ -469,6 +470,11 @@ def main() -> None:
     parser.add_argument("--mode", choices=["val", "test", "custom"], default="val")
     parser.add_argument("--exp-name", default="attn-resunet-100k-single-sad-a100")
     parser.add_argument(
+        "--checkpoint",
+        default=None,
+        help="Optional checkpoint path (default: <exp-dir>/checkpoints/best.pt)",
+    )
+    parser.add_argument(
         "--training-h5",
         default="/home/jaelani/gpaw-qm9/dataset/gpaw_pseudo_hgh_pbe_full.h5",
     )
@@ -592,6 +598,7 @@ def main() -> None:
             base_channels=args.base_channels,
             n_bottleneck_blocks=args.n_bottleneck_blocks,
             film_dim=args.film_dim,
+            checkpoint=args.checkpoint,
         )
         config_path = exp_dir / "logs" / "run_config.json"
         if config_path.is_file():

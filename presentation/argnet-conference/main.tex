@@ -1,0 +1,592 @@
+% =====================================================================
+%  ARGnet -- Conference presentation (Beamer, metropolis)
+%  Source: docs/manuscript/appmains-r8.tex (all numbers verified r8)
+%  Build:  latexmk  (uses XeLaTeX via .latexmkrc)
+%
+%  NOTE ON FIGURES: the five plots are embedded as high-resolution PNG
+%  (rasterized from the vector PDFs in figures/, which are kept for
+%  print-quality use).  The vector versions made browser PDF viewers
+%  extremely slow: architecture_attention_unet3d.pdf alone carried 105
+%  gradient shadings, and loss_curves/diatomic carried ~100 form
+%  XObjects each -- all of these are JS-rasterized by pdf.js.  If you
+%  ever need the fully vector deck (e.g., for print), swap the .png
+%  references back to .pdf.
+% =====================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% !TEX program = xelatex
+% Fira Sans lives in TEXMF (not a system font), so metropolis cannot find it
+% by name under XeLaTeX -- load it explicitly by filename instead.
+\usepackage{fontspec}
+\setsansfont[
+  Path={/home/achmad/texlive/2024/texmf-dist/fonts/opentype/public/fira/},
+  Extension=.otf,
+  UprightFont=*-Regular,
+  BoldFont=*-SemiBold,
+  ItalicFont=*-Italic,
+  BoldItalicFont=*-SemiBoldItalic
+]{FiraSans}
+
+\usetheme{metropolis}
+\metroset{block=fill, numbering=fraction, progressbar=foot}
+\usepackage{appendixnumberbeamer}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+\graphicspath{{figures/}}
+
+% ---------------------------------------------------------------------
+% Metadata -- edit \venue and \talkdate for the actual conference
+% ---------------------------------------------------------------------
+\newcommand{\venue}{Deep Learning and Density Functional Theory}
+\newcommand{\talkdate}{October 2026}
+
+\title{Deep Learning Prediction of Molecular Electron Density}
+\subtitle{ARGnet: Attention--Residual Gated 3D U-Net with a Physically Motivated Prior}
+\author{Achmad Jaelani$^{1,2}$\;\;\; Muhammad Aziz Majidi$^{2}$\;\;\; Yanoar Pribadi Sarwono$^{1}$\;\;\; Rui-Qin Zhang$^{3}$}
+\institute{\footnotesize
+  $^{1}$Research Center for Quantum Physics, BRIN, Indonesia\quad
+  $^{2}$Physics, Universitas Indonesia\quad
+  $^{3}$Physics, City University of Hong Kong}
+\date{\footnotesize \venue{}\;\textbar\;\talkdate}
+
+% ---------------------------------------------------------------------
+\begin{document}
+
+% =====================================================================
+%  Title page (custom, [plain] removes headline/footline)
+% =====================================================================
+\begin{frame}[plain]
+  \begin{center}
+    {\Large\bfseries\color{mDarkTeal}
+     Deep Learning Prediction of Molecular Electron Density}\\[2.5mm]
+    {\large ARGnet: Attention--Residual Gated 3D U-Net\\
+     with a Physically Motivated Prior}\\[6mm]
+    {\small Achmad Jaelani$^{1,2}$\quad
+     Muhammad Aziz Majidi$^{2}$\quad
+     Yanoar Pribadi Sarwono$^{1}$\quad
+     Rui-Qin Zhang$^{3}$}\\[2.5mm]
+    {\scriptsize $^{1}$Research Center for Quantum Physics, BRIN\quad
+     $^{2}$Physics, Universitas Indonesia\quad
+     $^{3}$Physics, City University of Hong Kong}\\[4mm]
+    {\scriptsize\textcolor{black!55}{\venue{}\;\textbar\;\talkdate}}
+  \end{center}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Electronic structure without the SCF bottleneck}
+
+\begin{itemize}
+  \item Kohn--Sham DFT is exact in principle, but in practice the density is
+        found by \alert{iterating to self-consistency}
+  \item The SCF cycle is the dominant first-principles cost: it scales with
+        system size and with every candidate structure screened in a
+        discovery campaign
+  \item Machine-learned surrogates promise \alert{near-DFT accuracy at a
+        small fraction of the cost}
+  \item This work: make the \alert{density itself} the prediction target
+\end{itemize}
+
+\vspace{2mm}
+\textcolor{black!55}{\footnotesize Kohn \& Sham, Phys.\ Rev.\ \textbf{140}, A1133 (1965);
+Brockherde et al., Nat.\ Commun.\ \textbf{8}, 15272 (2017)}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Learning the Hohenberg--Kohn mapping directly}
+
+\begin{center}
+\begin{tikzpicture}[
+  font=\scriptsize,
+  geo/.style={draw=black!65, thick, rounded corners=2pt, align=center, inner sep=2.5pt, minimum height=7.5mm},
+  proc/.style={draw=mDarkTeal!85, thick, rounded corners=2pt, fill=mDarkTeal!7, align=center, inner sep=2.5pt, minimum height=7.5mm},
+  io/.style={draw=black!65, thick, rounded corners=2pt, align=center, inner sep=2.5pt, minimum height=7.5mm},
+  arr/.style={-{Stealth[length=2.2mm]}, semithick, draw=black!70},
+  lab/.style={font=\tiny\itshape, text=black!55}
+]
+  \node[geo]   (geo)  {QM9 geometry $\{(Z_I,\mathbf R_I)\}$};
+  \node[proc]  (scf)  [right=9mm of geo] {Kohn--Sham SCF};
+  \node[io]    (prop) [right=9mm of scf] {$n(\mathbf r)$ $\to$ $E$, HOMO, LUMO, gap};
+  \node[proc]  (ml)   [below=6mm of scf]  {ARGnet forward pass};
+  \node[io]    (prop2)[below=6mm of prop]{$\hat n(\mathbf r)$ $\to$ one-shot $E$, HOMO, LUMO};
+
+  \draw[arr] (geo.east) -- ++(3mm,0) |- (scf.west);
+  \draw[arr] (geo.east) -- ++(3mm,0) |- (ml.west);
+  \draw[arr] (scf) -- node[above, lab]{$\times N$ iterations, tens of seconds} (prop);
+  \draw[arr] (ml)  -- node[above, lab]{44 ms, single shot} (prop2);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item Prior art: probe-point GNNs (DeepDFT, ChargE3Net), 3D-ResNet,
+        residual DeepSCF --- the question here is making the output
+        \alert{directly usable} downstream
+\end{itemize}
+
+\textcolor{black!55}{\tiny J\o rgensen et al., npj Comput.\ Mater.\ \textbf{9}, 44 (2022); Koker et al., arXiv:2408.15167 (2024); Lee et al., npj Comput.\ Mater.\ \textbf{10}, 57 (2024)}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Input: superposition of atomic densities (SAD)}
+
+{\small
+\begin{equation*}
+n_{\mathrm{SAD}}(\mathbf r)
+  \;=\; \sum_{I=1}^{N_{\mathrm{atoms}}}
+        n^{\mathrm{HGH}}_{s(I)}\!\left(\mathbf r - \mathbf R_I\right),
+  \qquad
+\int n_{\mathrm{SAD}}\,d^3r \;=\; N_{\mathrm{val}}
+\end{equation*}
+}
+
+\begin{itemize}
+  \item Superposition of \alert{isolated HGH pseudo-atomic valence densities} ---
+        the same pseudopotential convention as the target
+  \item Physics input for free: exact valence-electron count, correct cusps
+        and decay; \alert{no SCF, no free smearing parameters}
+  \item Captures the atomic structure --- misses bonding, charge transfer,
+        polarization: precisely the chemistry the network must learn
+\end{itemize}
+
+\textcolor{black!55}{\tiny Hartwigsen, G\=oedecker \& Hutter, Phys.\ Rev.\ B \textbf{58}, 3641 (1998); Mortensen et al., Comput.\ Phys.\ Commun.\ \textbf{177}, 263 (2005)}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{ARGnet architecture}
+
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{architecture_attention_unet3d.png}
+\end{column}
+\begin{column}{0.45\textwidth}
+  \small
+  \begin{itemize}
+    \item Four-level encoder--decoder U-Net, $1 \to 64 \to 128 \to 256 \to
+          512 \to \cdots \to 1$; \alert{32.47 M parameters}
+    \item \alert{Attention gates} on the three skip connections: suppress
+          vacuum / prior-dominated features
+    \item \alert{Deep residual bottleneck}: 4 blocks, $5^3$ kernels,
+          512-channel
+    \item Instance norm + PReLU; identity output $\Rightarrow$ signed residual
+  \end{itemize}
+\end{column}
+\end{columns}
+
+\textcolor{black!55}{\scriptsize Ronneberger et al., MICCAI (2015); Oktay et al., AAAI (2018)}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Residual learning and valence normalization}
+
+\begin{align}
+\Delta n(\mathbf r) &= n(\mathbf r) - n_{\mathrm{SAD}}(\mathbf r)\\[2pt]
+\hat n_{\mathrm{pos}}(\mathbf r) &=
+   \mathrm{ReLU}\!\left(n_{\mathrm{SAD}}(\mathbf r) + \Delta\hat n(\mathbf r)\right)\\[2pt]
+\hat n(\mathbf r) &= \hat n_{\mathrm{pos}}(\mathbf r)\cdot
+   \frac{\sum_x m(x)\,n(x)}{\sum_x m(x)\,\hat n_{\mathrm{pos}}(x)}
+\end{align}
+
+\begin{itemize}
+  \item The network learns \alert{only the chemically induced correction};
+        the SAD prior carries the atomic structure
+  \item Valence normalization: \alert{exact charge conservation by
+        construction} --- electron-count error $\sim 4\times10^{-6}\%$
+  \item Masked L1 objective on physical voxels; instance padding to
+        multiples of 8
+\end{itemize}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Data and training}
+
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+  \small
+  \textbf{Dataset}
+  \begin{itemize}
+    \item DeepDFT/ChargE3Net partition of QM9:\\
+          \alert{123{,}835 / 50 / 10{,}000} train/val/test --- identical test
+          molecules $\Rightarrow$ protocol-aligned comparison
+    \item GPAW, \alert{HGH norm-conserving} PP, PBE;
+          $h = 0.2$ \AA{} grid, 4 Bohr vacuum
+    \item HGH $\Rightarrow$ no PAW augmentation: the predicted density
+          \alert{alone assembles the KS Hamiltonian}
+  \end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+  \small
+  \textbf{Training}
+  \begin{itemize}
+    \item Adam $10^{-3}$, clip 1.0; cosine + 5-epoch warmup $\to 10^{-5}$;
+          \alert{50 epochs}
+    \item Batch 8, mixed precision, 1$\times$A100 40 GB, \alert{41.7 h}
+    \item Elements H, C, N, O, F; valence 1, 4, 5, 6, 7
+  \end{itemize}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Training dynamics}
+
+\begin{columns}[c]
+\begin{column}{0.44\textwidth}
+  \begin{itemize}
+    \item Best validation MAE \alert{$1.675\times10^{-4}$ e/\AA$^3$}
+          at epoch 49 (model-selection checkpoint)
+    \item Train--validation gap \alert{$3.3\times10^{-5}$ e/\AA$^3$} ---
+          \textbf{no overfitting} on 123{,}835 molecules
+    \item Stable, monotone convergence across all 50 epochs
+  \end{itemize}
+\end{column}
+\begin{column}{0.55\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{loss_curves_v2.png}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Density accuracy on the held-out 10{,}000-molecule test set}
+
+\begin{center}
+{\small $\varepsilon$-MAE \alert{\textbf{0.395\%}} / \textbf{0.316\%} (median)
+\quad MAE \alert{\textbf{$3.12\times10^{-4}$ e/\AA$^3$}}
+\quad $R^2$ \alert{\textbf{0.99996}}
+\quad ECE \alert{\textbf{$\sim\!10^{-6}$\%}}}
+\end{center}
+
+\begin{center}\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & $\varepsilon$-MAE (\%) & Dataset & Reference method\\
+\midrule
+DeepSCF (Lee et al.\ 2024)          & 1.67  & TABS & 3D U-Net, residual $\delta\rho$\\
+SCDP (Fu et al.\ 2024)              & 0.504 & QM9  & Graph, VASP\\
+\textbf{ARGnet (this work)}         & \textbf{0.395} & QM9 & Full grid, GPAW HGH-PBE\\
+3D-ResNet (Li et al.\ 2025)         & 0.140 & QM9  & 3D ResNet, GTH-PBE\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item \alert{0.395\% $<$ 0.60\%}: the mean spread among eight XC
+        functionals (DeepDFT) --- within the intrinsic noise of the DFT family,
+        despite HGH valence densities being a \emph{steeper} target than PAW/GTH
+\end{itemize}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Error structure: composition, not size}
+
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+  \centering
+  \includegraphics[width=0.92\linewidth]{mae_distribution_test.png}
+\end{column}
+\begin{column}{0.46\textwidth}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lcccc@{}}
+  \toprule
+  El. & $n$ & with & without & ratio\\
+  \midrule
+  F & 160    & $1.48\times10^{-3}$ & $2.93\times10^{-4}$ & \alert{5.04$\times$}\\
+  N & 6{,}220 & $3.67\times10^{-4}$ & $2.22\times10^{-4}$ & 1.65$\times$\\
+  O & 8{,}527 & $3.17\times10^{-4}$ & $2.85\times10^{-4}$ & 1.11$\times$\\
+  \bottomrule
+  \end{tabular}
+  \par\vspace{0pt}
+  \small
+  \begin{itemize}
+    \item Error correlates with heteroatom count (\alert{$r = 0.50$}), not
+          size ($r = -0.09$); hydrocarbons best: \alert{0.218\%}
+    \item Thin tail --- dominated by \alert{F-bearing} molecules (1.6\%);
+          worst outlier 4.70\% (C$_3$HF$_2$N$_3$O), vs DeepDFT's 11\%
+  \end{itemize}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Ablations: accuracy comes from the intended biases}
+
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{0.88}
+  \begin{tabular}{@{}lc@{}}
+  \toprule
+  Variant & test $\varepsilon$-MAE (\%)\\
+  \midrule
+  \textbf{ARGnet (full)}       & \textbf{0.395}\\
+  direct density (no residual) & 0.817 \; ($2.07\times$)\\
+  Gaussian prior (no SAD)      & 1.434 \; ($3.63\times$)\\
+  no attention gates           & 0.426 \; ($+7.3\%$)\\
+  no valence normalization     & 0.744 \; ($1.88\times$)\\
+  \bottomrule
+  \end{tabular}
+\end{column}
+\begin{column}{0.44\textwidth}
+  \begin{center}\scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{0.88}
+  \begin{tabular}{@{}cc@{}}
+  \toprule
+  $N_{\mathrm{train}}$ & $\varepsilon$-MAE (\%)\\
+  \midrule
+  1{,}000   & 2.481\\
+  10{,}000  & 0.841\\
+  50{,}000  & 0.507\\
+  123{,}835 & \alert{\textbf{0.395}}\\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  \small
+  Data-efficient: 10k beats DeepSCF; 50k within $1.3\times$ of full data
+\end{column}
+\end{columns}
+
+\footnotesize
+\begin{itemize}
+  \item \alert{An informative but physically inconsistent prior is worse than
+        no prior at all} ($3.63\times$) --- SAD's physical consistency is the
+        largest factor
+  \item S$_4$ rotation control on CH$_4$: error two orders below the SAD
+        baseline $\Rightarrow$ \emph{approximate} equivariance from the prior
+\end{itemize}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Single-shot Kohn--Sham injection}
+
+\begin{columns}[c]
+\begin{column}{0.58\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{injection_deltas_v2.png}
+\end{column}
+\begin{column}{0.40\textwidth}
+  \small
+  \begin{itemize}
+    \item Predicted density $\to$ fresh GPAW, 50 eigensolver steps at fixed
+          density --- \alert{no SCF loop, no oracle quantities}
+    \item Total energy: mean \alert{12.9 meV}, median 6.9, P95 38.8 ---
+          \alert{95.8\%} within chemical accuracy (43 meV)
+    \item HOMO 92.7 / LUMO 73.4 meV, but the gap only \alert{38.6 meV}:
+          correlated level shifts cancel
+  \end{itemize}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Computational cost}
+
+\begin{columns}[c]
+\begin{column}{0.31\textwidth}
+  \centering
+  {\Large\alert{\textbf{44 ms}}}\\[\smallskipamount]
+  \footnotesize per molecule, end-to-end (SAD + forward pass), 1$\times$A100
+\end{column}
+\begin{column}{0.36\textwidth}
+  \centering
+  {\Large\alert{\textbf{$\sim\!10^3\times$}}}\\[\smallskipamount]
+  \footnotesize faster than full GPAW SCF (tens of seconds per molecule)
+\end{column}
+\begin{column}{0.31\textwidth}
+  \centering
+  {\Large\alert{\textbf{0}}}\\[\smallskipamount]
+  \footnotesize SCF iterations at inference
+\end{column}
+\end{columns}
+
+\vspace{2mm}
+\begin{itemize}
+  \item The entire 10{,}000-molecule test set: \alert{443 s} on a single GPU
+  \item Fixed cost per molecule, independent of how many SCF iterations the
+        same molecule would have needed
+  \item Inference is trivially parallelizable across molecules ---
+        suited to high-throughput screening
+\end{itemize}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Limitations and transferability}
+
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+  \small
+  \begin{itemize}
+    \item Validation set: only \alert{50 molecules} $\Rightarrow$ noisy model
+          selection; robust metric is the 10{,}000-molecule test set
+    \item Reference differs (GPAW HGH vs VASP): \alert{protocol-aligned,
+          not identical}
+    \item Unseen elements are out-of-distribution: Cl$_2$ gains
+          \alert{bond-length-dependent offsets}
+    \item No rotational equivariance by construction (approximate; S$_4$
+          control)
+  \end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{diatomic_pes.png}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Conclusions}
+
+\begin{itemize}
+  \item \alert{SAD prior + attention-gated residual U-Net + valence
+        normalization} $=$ an accurate, physically consistent density surrogate
+  \item Full 10{,}000-molecule QM9 test partition:
+        \alert{$\varepsilon$-MAE 0.395\%}, $R^2 = 0.99996$, exact charge
+        conservation ($\sim\!10^{-6}\%$)
+  \item \alert{Single-shot, oracle-free} injection: mean total-energy error
+        \alert{12.9 meV}; 95.8\% within chemical accuracy
+  \item Ablations: the accuracy arises from the intended biases --- the
+        prior's \alert{physical consistency} is the largest factor
+  \item Competitive on a shared benchmark partition, despite the harder
+        (HGH) reference
+\end{itemize}
+
+\vspace{-1pt}
+\textcolor{black!55}{\small Manuscript in preparation (J.\ Chem.\ Theory Comput.)}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Future work}
+
+\begin{itemize}
+  \item Composition-conditioned feature modulation (FiLM) and a
+        gradient-density regularizer (already implemented) to attack the
+        \alert{heteroatom / fluorine tail}
+  \item \alert{Multi-channel SAD} inputs; equivariant backbone
+  \item Completion of the full injection evaluation; extension beyond QM9
+        chemistry
+\end{itemize}
+
+\vspace{8mm}
+\begin{center}
+  {\Huge Thank you}\par\vspace{2mm}
+  {\small Questions?}
+\end{center}
+
+\end{frame}
+
+% =====================================================================
+\appendix
+% =====================================================================
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Backup: full configuration}
+
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+  \footnotesize
+  \textbf{Architecture}
+  \begin{tabular}{@{}ll@{}}
+  channels       & 1/64/128/256/512\\
+  parameters      & 32{,}467{,}300\\
+  attention       & 3 gates ($F_l = 64,128,256$)\\
+  bottleneck      & 4 blocks, $5^3$, red.\ 4\\
+  pooling         & $2\times2\times2$ max pool $\times$3\\
+  upsampling      & trilinear\\
+  normalization   & instance\\
+  activation      & PReLU\\
+  output          & identity (signed residual)\\
+  \end{tabular}
+\end{column}
+\begin{column}{0.48\textwidth}
+  \footnotesize
+  \textbf{Training}
+  \begin{tabular}{@{}ll@{}}
+  optimizer       & Adam, lr $10^{-3}$\\
+  weight decay    & none\\
+  gradient clip   & max-norm 1.0\\
+  schedule        & cosine, 5-ep warmup, $\to10^{-5}$\\
+  epochs          & 50\\
+  batch           & 8 molecules\\
+  precision       & mixed (AMP)\\
+  hardware        & 1$\times$ A100 40 GB\\
+  wall time       & 41.7 h ($\sim$50 min/epoch)\\
+  \end{tabular}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Backup: element-resolved analysis}
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Element & with ($n$) & with MAE & without MAE & ratio\\
+\midrule
+F & 160    & $1.48\times10^{-3}$ & $2.93\times10^{-4}$ & 5.04$\times$\\
+N & 6{,}220 & $3.67\times10^{-4}$ & $2.22\times10^{-4}$ & 1.65$\times$\\
+O & 8{,}527 & $3.17\times10^{-4}$ & $2.85\times10^{-4}$ & 1.11$\times$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item Nitrogen dose--response: mean MAE rises monotonically
+        $2.22\times10^{-4} \to 7.67\times10^{-4}$ e/\AA$^3$ from
+        $N{=}0 \to N{=}4$
+  \item Pure hydrocarbons: $\varepsilon$-MAE 0.218\%, $5.8\times$ below
+        hydrocarbon-only models trained on $<$1{,}000 samples (Kamal 2020)
+  \item Five worst outliers all heteroatom-rich; worst: C$_3$HF$_2$N$_3$O at
+        4.70\% --- still below DeepDFT's 11\% single-molecule outlier
+\end{itemize}
+
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]{Backup: how density error propagates to energy}
+
+\begin{itemize}
+  \item Deciles of density $\varepsilon$-MAE $\to$ median $\Delta E$
+        rises monotonically: \alert{4.1 meV} (cleanest, $<0.20\%$)
+        $\to$ 8.5 meV (eighth) $\to$ \alert{32.2 meV} (worst, $>0.65\%$)
+  \item Chemical accuracy reached by 100\% of molecules in the eight cleanest
+        deciles, but only 60\% in the worst
+  \item Why energies stay accurate despite finite density error:
+    \begin{itemize}
+      \item total energy is \emph{stationary} in the density at
+            self-consistency $\Rightarrow$ error enters at \alert{second order};
+            orbital eigenvalues respond at first order
+      \item residual effective-potential error acts largely as a
+            \alert{common-mode shift} $\Rightarrow$ cancels in gaps
+    \end{itemize}
+  \item Worst 1\% by density error enriched $44\times$ among the worst 1\%
+        by energy error --- the tails are the same molecules
+\end{itemize}
+
+\end{frame}
+
+\end{document}

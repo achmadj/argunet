@@ -432,7 +432,15 @@ def run_injection(
     from_h5: str | None = None,
     eigensolver_max_iters: int = EIGENSOLVER_MAX_ITERS,
     eigensolver_tol: float = EIGENSOLVER_TOL,
+    key_map: dict[str, str] | None = None,
 ) -> dict:
+    """Run fixed-density single-shot KS injection for a list of keys.
+
+    ``key_map`` (optional) remaps each injection key to the {molecule, dataset}
+    used for geometry + reference data: ``key_map[key] = "mol@frame"``, where
+    the dataset group ``mol@frame/n_pred`` holds the density. The record keeps
+    the injection key. When ``key_map`` is None, keys resolve as before.
+    """
     print(f"  Evaluating injection on {len(keys)} mols ...", flush=True)
     print(f"  density_source: {density_source}", flush=True)
     if from_h5:
@@ -474,27 +482,32 @@ def run_injection(
         if key in done_keys:
             continue
         record: dict = {"key": key}
+        # key_map remaps synthetic per-frame keys to the parent molecule for
+        # geometry + reference data; the record keeps the injection key.
+        data_key = key_map.get(key, key) if key_map else key
+        base_key = data_key.split("@")[0] if "@" in data_key else data_key
         try:
-            n_true = np.asarray(ftrain[key]["n_pseudo"], dtype=np.float32)
+            n_true = np.asarray(ftrain[base_key]["n_pseudo"], dtype=np.float32)
 
-            ref_e = float(ftrain[key].attrs["total_energy_hartree"]) * Hartree
-            ref_homo = float(ftrain[key].attrs["homo_eV"])
-            ref_lumo = float(ftrain[key].attrs["lumo_eV"])
-            ref_gap = float(ftrain[key].attrs["gap_eV"])
-            n_occupied = int(ftrain[key].attrs["n_occupied"])
-            formula = str(np.asarray(ftrain[key].attrs["formula"]))
-            n_atoms = int(ftrain[key].attrs.get("num_atoms", 0))
-            cell = np.asarray(ftrain[key].attrs["cell_angstrom"], dtype=np.float64)
+            ref_e = float(ftrain[base_key].attrs["total_energy_hartree"]) * Hartree
+            ref_homo = float(ftrain[base_key].attrs["homo_eV"])
+            ref_lumo = float(ftrain[base_key].attrs["lumo_eV"])
+            ref_gap = float(ftrain[base_key].attrs["gap_eV"])
+            n_occupied = int(ftrain[base_key].attrs["n_occupied"])
+            formula = str(np.asarray(ftrain[base_key].attrs["formula"]))
+            n_atoms = int(ftrain[base_key].attrs.get("num_atoms", 0))
+            cell = np.asarray(ftrain[base_key].attrs["cell_angstrom"], dtype=np.float64)
 
             record["formula"] = formula
             record["n_atoms"] = n_atoms
+            record["mol"] = base_key
 
-            positions = np.asarray(fraw[key]["positions"], dtype=np.float64)
-            numbers = np.asarray(fraw[key]["numbers"], dtype=np.int32)
+            positions = np.asarray(fraw[base_key]["positions"], dtype=np.float64)
+            numbers = np.asarray(fraw[base_key]["numbers"], dtype=np.int32)
 
             if density_source == "from-h5":
                 assert fpred_in is not None
-                n_pred = _load_n_pred_from_h5(fpred_in, key)
+                n_pred = _load_n_pred_from_h5(fpred_in, data_key)
             else:
                 assert model is not None and fsad is not None
                 sad = np.asarray(fsad[key]["sad"], dtype=np.float32)
@@ -683,6 +696,10 @@ def main() -> None:
     p.add_argument("--shard-total", type=int, default=1)
     p.add_argument("--out-suffix", default="")
     p.add_argument("--max-mols", type=int, default=0, help="Optional cap for smoke tests")
+    p.add_argument("--key-map-json", default=None,
+                   help="Optional JSON mapping each injection key to a {mol@frame} "
+                        "density entry, e.g. {\"mol@r01\": \"mol@r01\"}. Keys resolve "
+                        "geometry/reference from the part before '@'.")
     p.add_argument("--no-residual", action="store_true")
     p.add_argument("--no-norm-valence", action="store_true")
     p.add_argument(
@@ -771,6 +788,11 @@ def main() -> None:
     my_keys = shard_keys(keys, args.shard_idx, args.shard_total)
     print(f"This shard: {len(my_keys)} mols", flush=True)
     print(flush=True)
+    key_map = None
+    if args.key_map_json:
+        with open(args.key_map_json) as fh:
+            key_map = json.load(fh)
+        print(f"key_map: {len(key_map)} entries", flush=True)
 
     if split_label == "val":
         out_dir = exp_dir / "results" / "val-inject"
@@ -789,6 +811,7 @@ def main() -> None:
         density_source=args.density_source, from_h5=args.from_h5,
         eigensolver_max_iters=args.eigensolver_max_iters,
         eigensolver_tol=args.eigensolver_tol,
+        key_map=key_map,
     )
 
     print(flush=True)

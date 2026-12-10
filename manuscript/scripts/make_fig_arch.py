@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Architecture diagram for the r7 manuscript (AttentionResUNet3D, v2 config)."""
-from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
-FIG = Path(__file__).resolve().parents[2] / "manuscript/figures"
+FIG = "/home/achmad/3d-unet-qm9-jctc/docs/manuscript/figures"
 plt.rcParams.update({"font.size": 10, "font.family": "sans-serif",
                      "font.sans-serif": ["Latin Modern Sans", "CMU Sans Serif", "DejaVu Sans"],
                      "mathtext.fontset": "cm"})
@@ -97,6 +96,6 @@ def overlap(a, b):
 bad = [(boxes[i][4], boxes[j][4]) for i in range(len(boxes)) for j in range(i + 1, len(boxes)) if overlap(boxes[i], boxes[j])]
 print("OVERLAPS:", bad if bad else "none")
 
-fig.savefig(f"{FIG}/architecture-attention-residual-unet.png", dpi=300, bbox_inches="tight")
-fig.savefig(f"{FIG}/architecture-attention-residual-unet.pdf", bbox_inches="tight")
-print("wrote architecture-attention-residual-unet")
+fig.savefig(f"{FIG}/attn_resunet_architecture.png", dpi=300, bbox_inches="tight")
+fig.savefig(f"{FIG}/attn_resunet_architecture.pdf", bbox_inches="tight")
+print("wrote attn_resunet_architecture")
