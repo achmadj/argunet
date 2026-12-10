@@ -1,24 +1,11 @@
 #!/usr/bin/env python
 """Aggregate the 16 from-h5 injection shards into the npz arrays consumed by
 make_figs_data.py, so the injection_deltas figure uses the FULL 10,000-molecule
-test set (not the partial 2,910).
-
-Reads the `*_of_16_fromh5.json` shard format produced by
-code/scripts/eval_inject_attn_resunet.py (per-molecule records carry
-`abs_error_{e,homo,lumo,gap}_meV`). Each column is aggregated independently,
-skipping only the values that are missing/NaN on that column; this reproduces
-the n=10,000 (total/HOMO) and n=9,993 (LUMO/gap — 7 molecules have NaN
-eigenvalues) counts of data/injection/inject_full_arrays.json.
-"""
+test set (not the partial 2,910)."""
 import argparse
 import glob
 import json
-import math
 import numpy as np
-
-
-def _valid(x):
-    return x is not None and not (isinstance(x, float) and math.isnan(x))
 
 
 def main():
@@ -34,20 +21,14 @@ def main():
     for f in files:
         with open(f) as fh:
             d = json.load(fh)
-        per = d.get("per_molecule") or d.get("per_mol") or []
-        for r in per:
-            e = r.get("abs_error_e_meV")
-            h = r.get("abs_error_homo_meV")
-            l = r.get("abs_error_lumo_meV")
-            g = r.get("abs_error_gap_meV")
-            if _valid(e):
-                dE.append(float(e))
-            if _valid(h):
-                dH.append(float(h))
-            if _valid(l):
-                dL.append(float(l))
-            if _valid(g):
-                dG.append(float(g))
+        for r in d.get("per_mol", []):
+            e = r.get("abs_dE_total_meV")
+            h = r.get("abs_dE_homo_meV")
+            l = r.get("abs_dE_lumo_meV")
+            g = r.get("abs_dE_gap_meV")
+            if e is None or h is None or l is None or g is None:
+                continue
+            dE.append(float(e)); dH.append(float(h)); dL.append(float(l)); dG.append(float(g))
         nfiles += 1
     n = len(dE)
     np.savez(args.out, abs_dE_total_meV=np.array(dE), abs_dE_homo_meV=np.array(dH),

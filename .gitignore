@@ -1,6 +1,7 @@
 # Python
 __pycache__/
 *.py[cod]
+*.bak
 
 # LaTeX build artifacts
 *.aux
@@ -12,10 +13,24 @@ __pycache__/
 *.fdb_latexmk
 *.fls
 *.run.xml
+*.synctex.gz
 
 # OS
 .DS_Store
 
-# Large model checkpoints are published as GitHub release assets
-# (see https://github.com/achmadj/argunet/releases)
+# Scratch / session files
+.tmp/
+.daily-summaries/
+
+# Large model checkpoints and density grids
+# (best.pt checkpoints are published as GitHub release assets)
 **/checkpoints/*.pt
+*.pt
+*.h5
+!data/**/*.h5
+
+# SLURM logs
+logs/*.out
+logs/*.err
+experiments/*/logs/*.out
+experiments/*/logs/*.err
