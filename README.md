@@ -20,9 +20,6 @@ recover total energy, HOMO, LUMO, and gap without an SCF cycle.
 
 ```
 argunet/
-├── manuscript/            # appmains-r8 (current), appmains-r7 (archived),
-│   ├── figures/           #   appref-r7.bib, all figures (PDF + PNG)
-│   └── scripts/           #   figure-generation scripts (self-contained paths)
 ├── code/
 │   ├── models/            # model definition, dataset, training, splits
 │   │   ├── model.py / attention_resunet.py / attention_modules.py
@@ -116,9 +113,6 @@ limitation.
 5. **Analysis.** `code/scripts/analyze_element_presence.py` reproduces Table 1
    (element presence) from the golden test metric JSON and writes
    `data/analysis/element_presence_metrics.json`.
-6. **Figures.** `manuscript/scripts/` regenerates the manuscript figures from
-   the inputs shipped under `experiments/…/results/` and `data/` (paths are
-   relative to this repository).
 
 ## Artifact ↔ manuscript traceability
 
@@ -144,6 +138,7 @@ limitation.
 
 ## What is intentionally excluded
 
+- The manuscript source and compiled PDFs are not included in this repository.
 - Large model checkpoints (`last.pt`, ~390 MB each) and predicted density grids
   (`test_pred_grids.h5`, ~2.4 GB each). `best.pt` checkpoints for the golden and
   no-attention runs are attached to the GitHub release.
